@@ -57,7 +57,7 @@ internal fun ProfileSwitchHistorySection(
                 scope.launch {
                     try {
                         val intent = createHistoryShareIntent(context, snapshot)
-                        context.startActivity(Intent.createChooser(intent, "Share ClusterTune history"))
+                        context.startActivity(Intent.createChooser(intent, "Share ClusterTune+ history"))
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {

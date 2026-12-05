@@ -1758,7 +1758,7 @@ private fun AppProfilesSection(
         if (sortedApps.isEmpty()) {
             AssignmentEmptyState(
                 title = "No apps found",
-                message = "Refresh the app list and make sure ClusterTune can query installed packages.",
+                message = "Refresh the app list and make sure ClusterTune+ can query installed packages.",
             )
         } else {
             Box(

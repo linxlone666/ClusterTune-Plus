@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">ClusterTune Plus</string>
-    <string name="tile_label">ClusterTune Plus</string>
-    <string name="tile_title">ClusterTune Plus</string>
+    <string name="app_name">ClusterTune+</string>
+    <string name="tile_label">ClusterTune+</string>
+    <string name="tile_title">ClusterTune+</string>
     <string name="tile_state_manual">Manual</string>
     <string name="tile_state_unavailable">Unavailable</string>
     <string name="settings_title">Settings</string>
@@ -15,7 +15,7 @@
     <string name="settings_check_now">Check now</string>
     <string name="settings_include_prereleases">Include pre-releases</string>
     <string name="settings_install_downloaded_updates">Install downloaded updates</string>
-    <string name="settings_install_downloaded_updates_description">Allows ClusterTune Plus to hand downloaded APKs to Android\'s installer.</string>
+    <string name="settings_install_downloaded_updates_description">Allows ClusterTune+ to hand downloaded APKs to Android\'s installer.</string>
     <string name="settings_allow">Allow</string>
     <string name="settings_permissions_access">Permissions &amp; access</string>
     <string name="settings_overlay_access">Overlay access</string>
@@ -27,18 +27,18 @@
     <string name="permission_dialog_title">Permissions needed</string>
     <string name="permission_dialog_service_title">App automation needs attention</string>
     <string name="permission_dialog_service_explanation">App detection is unavailable. App profiles and Auto Tune cannot follow apps until it reconnects.</string>
-    <string name="permission_dialog_app_detection_instructions">Tap Fix to reconnect. If this continues, check the execution method in Settings and your device’s background activity restrictions for ClusterTune Plus.</string>
+    <string name="permission_dialog_app_detection_instructions">Tap Fix to reconnect. If this continues, check the execution method in Settings and your device’s background activity restrictions for ClusterTune+.</string>
     <string name="permission_dialog_explanation">Some features are unavailable until you grant the following access.</string>
     <string name="permission_dialog_review_later">You can review these permissions later in Settings.</string>
     <string name="permission_dialog_not_now">Not now</string>
     <string name="permission_dialog_fix">Fix</string>
     <string name="permission_dialog_overlay_title">Overlay access</string>
     <string name="permission_dialog_notifications_title">Notifications</string>
-    <string name="permission_dialog_overlay_instructions">Open settings, then allow ClusterTune Plus to display over other apps.</string>
-    <string name="permission_dialog_notifications_instructions">Open settings, then allow notifications for ClusterTune Plus.</string>
+    <string name="permission_dialog_overlay_instructions">Open settings, then allow ClusterTune+ to display over other apps.</string>
+    <string name="permission_dialog_notifications_instructions">Open settings, then allow notifications for ClusterTune+.</string>
     <string name="settings_quick_access">Quick access</string>
     <string name="settings_add_tile">Add tile</string>
-    <string name="settings_add_tile_from_editor">If it is not visible, add ClusterTune Plus from Android\'s Quick Settings editor.</string>
+    <string name="settings_add_tile_from_editor">If it is not visible, add ClusterTune+ from Android\'s Quick Settings editor.</string>
     <string name="settings_single_tap">Single tap</string>
     <string name="settings_left_edge_profile_picker">Left-edge profile picker</string>
     <string name="settings_left_edge_profile_picker_description">Swipe in from the left edge to choose a profile for the current app.</string>
@@ -110,8 +110,8 @@
     <string name="settings_enable_autotune">Enable autotune settings (experimental)</string>
     <string name="settings_enable_autotune_description">Show Auto Tune controls and the Performance HUD. Turning this off stops tuning and closes the HUD; saved assignments are kept.</string>
     <string name="settings_app_access">App access</string>
-    <string name="settings_app_access_description">ADB commands and the apps that asked to control ClusterTune Plus, including automation apps using its plugin. Allowed ones can read and change CPU and GPU limits, governors, profiles and per-app assignments.</string>
-    <string name="settings_app_access_empty">No app has asked yet. An app is asked about the first time it uses ClusterTune Plus\'s API or adds its plugin action.</string>
+    <string name="settings_app_access_description">ADB commands and the apps that asked to control ClusterTune+, including automation apps using its plugin. Allowed ones can read and change CPU and GPU limits, governors, profiles and per-app assignments.</string>
+    <string name="settings_app_access_empty">No app has asked yet. An app is asked about the first time it uses ClusterTune+\'s API or adds its plugin action.</string>
     <string name="settings_app_access_allowed">Allowed</string>
     <string name="settings_app_access_denied">Denied</string>
     <string name="settings_app_access_last_used">Last used %1$s</string>
@@ -120,22 +120,22 @@
     <string name="settings_app_access_adb">ADB shell</string>
     <string name="settings_app_access_adb_description">Commands over USB or wireless debugging</string>
     <string name="settings_app_access_ask_first">Asks on first use</string>
-    <string name="access_request_title">Allow %1$s to control ClusterTune Plus?</string>
-    <string name="access_request_message">%1$s will be able to read and change CPU and GPU limits, governors, profiles and per-app assignments. You can change this later in ClusterTune Plus\'s Settings.</string>
-    <string name="access_request_message_adb">Commands sent over USB or wireless debugging, such as adb shell content call, am broadcast or the ClusterTune Plus helper, will be able to read and change CPU and GPU limits, governors, profiles and per-app assignments. Only allow this if you are setting up ADB automation yourself.</string>
+    <string name="access_request_title">Allow %1$s to control ClusterTune+?</string>
+    <string name="access_request_message">%1$s will be able to read and change CPU and GPU limits, governors, profiles and per-app assignments. You can change this later in ClusterTune+\'s Settings.</string>
+    <string name="access_request_message_adb">Commands sent over USB or wireless debugging, such as adb shell content call, am broadcast or the ClusterTune+ helper, will be able to read and change CPU and GPU limits, governors, profiles and per-app assignments. Only allow this if you are setting up ADB automation yourself.</string>
     <string name="access_allow">Allow</string>
     <string name="access_deny">Don\'t allow</string>
     <string name="access_close">Close</string>
     <string name="access_request_expired">This request expired. Use the app again to be asked again.</string>
     <string name="access_channel_name">App access requests</string>
-    <string name="access_channel_description">Asks before another app can control ClusterTune Plus.</string>
-    <string name="access_notification_title">%1$s wants to control ClusterTune Plus</string>
+    <string name="access_channel_description">Asks before another app can control ClusterTune+.</string>
+    <string name="access_notification_title">%1$s wants to control ClusterTune+</string>
     <string name="access_notification_text">Tap to allow or deny.</string>
-    <string name="plugin_label">ClusterTune Plus</string>
-    <string name="plugin_title">ClusterTune Plus action</string>
+    <string name="plugin_label">ClusterTune+</string>
+    <string name="plugin_title">ClusterTune+ action</string>
     <string name="plugin_subtitle">Runs each time %1$s runs this action.</string>
-    <string name="plugin_no_host">Add this action from your automation app: in Tasker, MacroDroid or Automate, choose Plugin, then ClusterTune Plus.</string>
-    <string name="plugin_host_denied">%1$s is not allowed to control ClusterTune Plus. Allow it in ClusterTune Plus\'s Settings, under App access, then try again.</string>
+    <string name="plugin_no_host">Add this action from your automation app: in Tasker, MacroDroid or Automate, choose Plugin, then ClusterTune+.</string>
+    <string name="plugin_host_denied">%1$s is not allowed to control ClusterTune+. Allow it in ClusterTune+\'s Settings, under App access, then try again.</string>
     <string name="plugin_pick_profile">Profiles</string>
     <string name="plugin_variables_hint" formatted="false">You can use the automation app\'s variables, for example %profile.</string>
     <string name="plugin_results_hint" formatted="false">Results are returned in %ct_ok, %ct_code, %ct_message and %ct_data.</string>

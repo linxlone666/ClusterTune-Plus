@@ -452,7 +452,7 @@ class MainActivity : ComponentActivity() {
                             if (showUpToDateToast) {
                                 SingleToast.show(
                                     applicationContext,
-                                    "ClusterTune is up to date (${result.currentVersionName})",
+                                    "ClusterTune+ is up to date (${result.currentVersionName})",
                                     Toast.LENGTH_LONG,
                                 )
                             }
@@ -487,7 +487,7 @@ class MainActivity : ComponentActivity() {
 
                         InstallLaunchResult.PermissionRequired -> SingleToast.show(
                             applicationContext,
-                            "Allow ClusterTune to install unknown apps, then check again.",
+                            "Allow ClusterTune+ to install unknown apps, then check again.",
                             Toast.LENGTH_LONG,
                         )
                     }

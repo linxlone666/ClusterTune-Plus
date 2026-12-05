@@ -1,6 +1,6 @@
 <h1>
   <img src="docs/app-icon.svg" alt="" width="48" align="left">
-  ClusterTune Plus
+  ClusterTune+
 </h1>
 
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/linxlone666/ClusterTune-Plus/total)
@@ -10,7 +10,7 @@
 
 ClusterTune controls CPU frequency ranges, GPU frequency limits, and supported frequency governors on Android handhelds.
 
-ClusterTune Plus adds gamepad navigation to the profile picker. Open it from Pocket Plus's **ClusterTune profile picker** action or set the ClusterTune Plus Quick Settings tile to **Profile picker**. The Pocket Plus shortcut opens this fork directly.
+ClusterTune+ adds gamepad navigation to the profile picker. Open it from Pocket+'s **ClusterTune+ profile picker** action or set the ClusterTune+ Quick Settings tile to **Profile picker**. The Pocket+ shortcut opens this fork directly.
 
 * **D-pad Up/Down** moves between profiles, and **A** applies the highlighted profile.
 * **L1** opens Profiles, and **R1** opens the custom Tuner.
@@ -63,7 +63,7 @@ App detection uses Android task-change notifications inside the same privileged 
 
 ## Install
 
-Download the APK from [ClusterTune Plus releases](https://github.com/linxlone666/ClusterTune-Plus/releases/latest) and install it.
+Download the APK from [ClusterTune+ releases](https://github.com/linxlone666/ClusterTune-Plus/releases/latest) and install it.
 
 Android may ask the browser or file manager for permission to install the APK. **Install downloaded updates** is separate and optional. It is only needed for updates installed from inside the app.
 
@@ -76,7 +76,7 @@ Execution method detection runs on first launch. Approve the `su` request if Roo
 | **Display over other apps** | Opens profile controls over the current app. |
 | **Notifications** | Keeps app profile and sleep automation active. |
 
-Background features share one persistent **ClusterTune Plus** notification. It remains while app detection, an overlay, the HUD, sleep monitoring, or boot restoration is active.
+Background features share one persistent **ClusterTune+** notification. It remains while app detection, an overlay, the HUD, sleep monitoring, or boot restoration is active.
 
 History records profile changes and the events that explain them: relevant app switches, sleep/wake, boot, Auto Tune start/stop, service connections, and failures. It uses the existing history entry limit, suppresses repeated identical failures until recovery, and adds no monitoring timer or extra hardware reads. **Share** exports the retained entries as a `.txt` file through Android's share sheet; the export is created only when requested.
 
