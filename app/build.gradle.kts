@@ -42,7 +42,7 @@ android {
         applicationId = "app.pocketoverlay.clustertune"
         minSdk = 31
         targetSdk = 34
-        versionCode = 10501
+        versionCode = 10502
         versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

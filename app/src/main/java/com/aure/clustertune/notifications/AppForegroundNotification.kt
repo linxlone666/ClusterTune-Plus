@@ -43,11 +43,11 @@ object AppForegroundNotification {
             manager.createNotificationChannel(
                 NotificationChannel(
                     CHANNEL_ID,
-                    "ClusterTune background activity",
+                    context.getString(R.string.app_name),
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
                     setShowBadge(false)
-                    description = "Shows when ClusterTune background features are active."
+                    description = "Shows when background features are active."
                 },
             )
             OBSOLETE_CHANNEL_IDS.forEach(manager::deleteNotificationChannel)
@@ -55,7 +55,7 @@ object AppForegroundNotification {
 
         return NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_tile_underclock)
-            .setContentTitle("ClusterTune is tuning your clusters")
+            .setContentTitle(context.getString(R.string.app_name))
             .setContentText("Background features are active.")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
