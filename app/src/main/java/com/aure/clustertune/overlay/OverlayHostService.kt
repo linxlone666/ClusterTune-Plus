@@ -1199,7 +1199,9 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
             SingleToast.show(applicationContext, "Couldn’t save this app profile. Try again.", Toast.LENGTH_SHORT)
             return
         }
-        SingleToast.show(applicationContext, "Saved app profile for ${foregroundApp.label}", Toast.LENGTH_SHORT)
+        if (!container.settingsStorage.settings.first().profileSwitchToastsEnabled) {
+            SingleToast.show(applicationContext, "Saved app profile for ${foregroundApp.label}", Toast.LENGTH_SHORT)
+        }
         dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
     }
 
