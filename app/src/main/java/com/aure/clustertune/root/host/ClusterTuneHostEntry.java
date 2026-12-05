@@ -247,6 +247,23 @@ public final class ClusterTuneHostEntry {
             return capabilities;
         }
 
+        private HostCapabilities recoverOnlineCpuCapabilities() {
+            HostCapabilities current = ensureCapabilities();
+            if (autoController != null || telemetryController != null) return current;
+            for (CpuDomain cpu : current.getCpus()) {
+                if (cpu.getSupportedFrequencies().isEmpty()) {
+                    File policy = new File(cpu.getMaxPath()).getParentFile();
+                    // An offline cluster reports no available frequencies. Reprobe once the kernel brings it online.
+                    File frequencies = new File(policy, "scaling_available_frequencies");
+                    if (!readFreqs(frequencies).isEmpty()) {
+                        capabilities = discover();
+                        return ensureCapabilities();
+                    }
+                }
+            }
+            return current;
+        }
+
         private HostAutoSessionController autoController() {
             HostAutoSessionController current = autoController;
             if (current == null) {
@@ -577,7 +594,7 @@ public final class ClusterTuneHostEntry {
                             writeState(reply, ensureCapabilities());
                             return true;
                         case HostProtocol.READ_SNAPSHOT:
-                            capabilities = ensureCapabilities();
+                            capabilities = recoverOnlineCpuCapabilities();
                             header(reply, true);
                             reply.writeLong(epoch);
                             writeCapabilitiesPayload(reply, capabilities);

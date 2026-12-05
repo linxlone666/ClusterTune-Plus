@@ -29,7 +29,13 @@ class ForegroundAppResolver(context: Context) {
             excludedPackages = excludedPackages,
             preferredPackageName = preferredPackageName,
         ) ?: return null
-        val packageName = window.packageName
+        return resolvePackage(window.packageName).copy(
+            displayId = window.displayId,
+            currentRefreshRateFps = snapshot.refreshRateFpsByDisplay[window.displayId],
+        )
+    }
+
+    internal fun resolvePackage(packageName: String, fallbackLabel: String = packageName): ForegroundAppInfo {
         val applicationInfo = applicationInfo(packageName)
         return ForegroundAppInfo(
             packageName = packageName,
@@ -37,12 +43,10 @@ class ForegroundAppResolver(context: Context) {
                 runCatching { it.loadLabel(packageManager).toString() }
                     .getOrNull()
                     ?.takeIf(String::isNotBlank)
-            } ?: packageName,
+            } ?: fallbackLabel.ifBlank { packageName },
             icon = applicationInfo?.let {
                 runCatching { it.loadIcon(packageManager) }.getOrNull()
             },
-            displayId = window.displayId,
-            currentRefreshRateFps = snapshot.refreshRateFpsByDisplay[window.displayId],
         )
     }
 

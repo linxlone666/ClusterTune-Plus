@@ -109,4 +109,5 @@
     <string name="settings_experimental">Experimental</string>
     <string name="settings_enable_autotune">Enable autotune settings (experimental)</string>
     <string name="settings_enable_autotune_description">Show Auto Tune controls and the Performance HUD. Turning this off stops tuning and closes the HUD; saved assignments are kept.</string>
+    <string name="profile_banner_applied">Profile applied</string>
 </resources>

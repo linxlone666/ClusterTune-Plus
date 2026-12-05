@@ -441,7 +441,7 @@ class AppProfileCoordinator(
             )
             if (terminated || !isCoordinatorCurrent()) return
             QuickSettingsTileRefresher.requestUpdate(appContext)
-            showProfileToast(profileName)
+            showProfileToast(profileName, packageName = signature.packageName, appLabel = signature.appLabel)
         }
     }
 
@@ -468,7 +468,7 @@ class AppProfileCoordinator(
             if (result.termination == AdaptiveTuneTermination.FAILED) {
                 repository.historyLogger.failure("auto-tune", "Auto Tune failed",
                     IllegalStateException(result.message ?: "Unable to start tuning"), run.signature.packageName)
-                showProfileToast("Auto Tune failed: ${result.message ?: "Unable to start tuning"}")
+                showProfileToast("Auto Tune failed: ${result.message ?: "Unable to start tuning"}", success = false)
             }
             val cleanup = repository.ensureAutoTuneStopped(cleanupReason, lease)
             if (!AdaptiveTuneRuntime.isCoordinatorCurrent(lease)) return
@@ -655,7 +655,8 @@ class AppProfileCoordinator(
                 appOverrideActive = true
                 lastAppliedSignature = signature
                 QuickSettingsTileRefresher.requestUpdate(appContext)
-                showProfileToast(applied.profileName)
+                val app = assignments.singleOrNull()
+                showProfileToast(applied.profileName, packageName = app?.packageName, appLabel = app?.appLabel)
             }
             .onFailure { error -> Log.e(TAG, "Unable to apply visible app profiles", error) }
     }
@@ -686,9 +687,20 @@ class AppProfileCoordinator(
             .onFailure { error -> Log.e(TAG, "Unable to restore the normal profile", error) }
     }
 
-    private suspend fun showProfileToast(profileName: String) {
-        if (!settingsStorage.settings.first().profileSwitchToastsEnabled) return
-        SingleToast.show(appContext, profileName, Toast.LENGTH_SHORT)
+    private suspend fun showProfileToast(
+        message: String,
+        success: Boolean = true,
+        packageName: String? = null,
+        appLabel: String? = null,
+    ) {
+        val settings = settingsStorage.settings.first()
+        if (!settings.profileSwitchToastsEnabled) return
+        if (success) {
+            val app = packageName?.let { ForegroundAppResolver(appContext).resolvePackage(it, appLabel.orEmpty()) }
+            SingleToast.showProfileApplied(appContext, message, settings, app)
+        } else {
+            SingleToast.show(appContext, message, Toast.LENGTH_SHORT)
+        }
     }
 
     private fun isUserFacingPackage(packageName: String): Boolean {

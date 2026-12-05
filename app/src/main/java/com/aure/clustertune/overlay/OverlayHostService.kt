@@ -1095,12 +1095,14 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                         )
                         return@runCompactProfilePickerMutationIfCurrent
                     }
+                    val bannerSettings = container.settingsStorage.settings.first()
                     val handler = QuickTunerApplyHandler(
                         repository = PerformanceQuickTunerApplyRepository(container.repository),
                         showToast = { message, duration ->
                             SingleToast.show(applicationContext, message, duration)
                         },
                         refreshTile = { QuickSettingsTileRefresher.requestUpdate(applicationContext) },
+                        showApplied = { SingleToast.showProfileApplied(applicationContext, it, bannerSettings, foregroundApp) },
                     )
                     handler.applyCurrent(state).onSuccess {
                         foregroundApp?.let { app ->
@@ -1142,12 +1144,14 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                         saveFixedAppProfileFromOverlay(foregroundApp, sessionToken, profile.id)
                         return@runCompactProfilePickerMutationIfCurrent
                     }
+                    val bannerSettings = container.settingsStorage.settings.first()
                     val handler = QuickTunerApplyHandler(
                         repository = PerformanceQuickTunerApplyRepository(container.repository),
                         showToast = { message, duration ->
                             SingleToast.show(applicationContext, message, duration)
                         },
                         refreshTile = { QuickSettingsTileRefresher.requestUpdate(applicationContext) },
+                        showApplied = { SingleToast.showProfileApplied(applicationContext, it, bannerSettings, foregroundApp) },
                     )
                     handler.applyProfile(state, profile).onSuccess {
                         foregroundApp?.let { app ->
