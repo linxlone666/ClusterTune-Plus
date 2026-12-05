@@ -3,12 +3,12 @@
 ClusterTune comes with a `clustertune` command line for ADB. There's nothing to install on the device, it needs no root, and it disappears when ClusterTune is uninstalled.
 
 ```sh
-adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune help
+adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune help
 ```
 
 ## Setup
 
-1. **Install ClusterTune and open it once.** From then on ClusterTune keeps the launcher at `/sdcard/Android/data/com.aure.clustertune/files/clustertune` and refreshes it whenever it starts, including after updates and reboots.
+1. **Install ClusterTune and open it once.** From then on ClusterTune keeps the launcher at `/sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune` and refreshes it whenever it starts, including after updates and reboots.
 2. **Connect with ADB** (USB or wireless debugging).
 3. **Run a command.** The first one asks on the device: **Allow ADB shell to control ClusterTune?** Tap the notification, then **Allow**, and the waiting command finishes. To skip the question, switch on **ADB shell** under **Settings → App access** beforehand.
 
@@ -16,11 +16,11 @@ The path is long, so give it a short name on your computer:
 
 ```sh
 # Linux, macOS (bash, zsh)
-alias ct='adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune'
+alias ct='adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune'
 ```
 ```powershell
 # Windows PowerShell
-function ct { adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune @args }
+function ct { adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune @args }
 ```
 
 The rest of this page uses `ct`. With several devices connected, put `-s SERIAL` after `adb`.

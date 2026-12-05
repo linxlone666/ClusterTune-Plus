@@ -314,7 +314,10 @@ class PerformanceTileService : TileService() {
                     cycleJob = serviceScope.launch {
                         try {
                             val result = withContext(Dispatchers.IO) { runCatching { container.repository.cycleTileProfile() }.getOrThrow() }
-                            result.onSuccess { profile -> showToast(profile.name) }
+                            result.onSuccess { profile ->
+                                val settings = container.settingsStorage.settings.first()
+                                SingleToast.showProfileApplied(applicationContext, profile.name, settings)
+                            }
                                 .onFailure { error -> showToast(error.message ?: "Failed to cycle profile") }
                             refreshTileStateAsync()
                         } catch (error: Throwable) {

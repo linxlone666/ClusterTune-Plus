@@ -2,6 +2,7 @@ package com.aure.clustertune.ui.theme
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Context
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
@@ -34,26 +35,28 @@ fun ClusterTuneTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-
-    val colorScheme = when {
-        settings.colorSource == AppColorSource.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        settings.colorSource == AppColorSource.CUSTOM_ACCENT -> {
-            seededColorScheme(
-                seedColor = settings.accentColor,
-                darkTheme = darkTheme,
-            )
-        }
-        darkTheme -> DarkColors
-        else -> LightColors
-    }
-
     ClusterTuneComposeTheme(
-        colorScheme = colorScheme,
+        colorScheme = resolveClusterTuneColorScheme(LocalContext.current, settings, darkTheme),
         content = content,
     )
+}
+
+internal fun resolveClusterTuneColorScheme(
+    context: Context,
+    settings: AppSettings,
+    darkTheme: Boolean,
+): ColorScheme = when {
+    settings.colorSource == AppColorSource.SYSTEM && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+        if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    }
+    settings.colorSource == AppColorSource.CUSTOM_ACCENT -> {
+        seededColorScheme(
+            seedColor = settings.accentColor,
+            darkTheme = darkTheme,
+        )
+    }
+    darkTheme -> DarkColors
+    else -> LightColors
 }
 
 /** Activity-owned system-bar styling. Service-hosted overlays intentionally never call this. */

@@ -1,7 +1,7 @@
 <resources>
-    <string name="app_name">ClusterTune</string>
-    <string name="tile_label">ClusterTune</string>
-    <string name="tile_title">ClusterTune</string>
+    <string name="app_name">ClusterTune Controller</string>
+    <string name="tile_label">ClusterTune Controller</string>
+    <string name="tile_title">ClusterTune Controller</string>
     <string name="tile_state_manual">Manual</string>
     <string name="tile_state_unavailable">Unavailable</string>
     <string name="settings_title">Settings</string>
@@ -155,4 +155,5 @@
     <string name="plugin_arg_package">Package name</string>
     <string name="plugin_arg_settings">Settings (MHz unless a unit is given)</string>
     <string name="plugin_arg_assignment">Package, then a profile or settings</string>
+    <string name="profile_banner_applied">Profile applied</string>
 </resources>

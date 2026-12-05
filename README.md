@@ -1,6 +1,6 @@
 <h1>
   <img src="docs/app-icon.svg" alt="" width="48" align="left">
-  ClusterTune
+  ClusterTune Controller
 </h1>
 
 ![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/AurelioB/ClusterTune/total)
@@ -9,6 +9,16 @@
 [![Support me on Ko-fi](https://img.shields.io/badge/Support_me_on_Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/J3J518XVKR)
 
 ClusterTune controls CPU frequency ranges, GPU frequency limits, and supported frequency governors on Android handhelds.
+
+ClusterTune Controller adds gamepad navigation to the profile picker. Open it from Pocket Overlay's **ClusterTune profile picker** action or set the ClusterTune Quick Settings tile to **Profile picker**. The Pocket Overlay shortcut opens this fork directly.
+
+* **D-pad Up/Down** moves between profiles, and **A** applies the highlighted profile.
+* **L1** opens Profiles, and **R1** opens the custom Tuner.
+* **Y** toggles App profile when the picker has a foreground app to assign.
+* In Tuner, use the **D-pad** to move between controls and **Left/Right** on a slider to change its frequency. Press **A** on Apply to use the staged values.
+* **B** or **Back** closes the picker.
+
+Use one tuner at a time. This fork has its own Android package and stores its profiles separately. Export profiles from the original app and import them in the fork if you want to bring them over.
 
 > [!WARNING]
 > Changing CPU or GPU limits can affect stability, performance, temperature, and battery life. Start with tested values and use **Stock** to restore normal limits.
@@ -53,7 +63,7 @@ App detection uses Android task-change notifications inside the same privileged 
 
 ## Install
 
-Download [v1.3.0](https://github.com/AurelioB/ClusterTune/releases/tag/v1.3.0) and install `ClusterTune-v1.3.0.apk`.
+Download the APK from [ClusterTune Controller releases](https://github.com/linxlone666/ClusterTune/releases/latest) and install it.
 
 Android may ask the browser or file manager for permission to install the APK. **Install downloaded updates** is separate and optional. It is only needed for updates installed from inside the app.
 
@@ -70,7 +80,7 @@ Background features share one persistent **ClusterTune is tuning your clusters**
 
 History records profile changes and the events that explain them: relevant app switches, sleep/wake, boot, Auto Tune start/stop, service connections, and failures. It uses the existing history entry limit, suppresses repeated identical failures until recovery, and adds no monitoring timer or extra hardware reads. **Share** exports the retained entries as a `.txt` file through Android's share sheet; the export is created only when requested.
 
-Other apps, scripts and automations can control ClusterTune through its external API, documented in the [wiki](https://github.com/AurelioB/ClusterTune/wiki): an [overview](https://github.com/AurelioB/ClusterTune/wiki/API), every [method](https://github.com/AurelioB/ClusterTune/wiki/API-Methods), the [command line](https://github.com/AurelioB/ClusterTune/wiki/Command-Line), the [Tasker plugin](https://github.com/AurelioB/ClusterTune/wiki/Tasker-Plugin) and the [Java library](https://github.com/AurelioB/ClusterTune/wiki/Java-Library). Like a root manager, ClusterTune asks "Allow *App* to control ClusterTune?" the first time an app, an automation app or ADB uses it, and remembers the answer under **App access** in Settings, where each can be allowed, denied or removed (asked again). Over ADB, the built-in command line takes commands such as `clustertune profile apply medium` or `clustertune tuning set cpu6.max=2.4GHz gpu.max=600` (run as `adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune …`) and is removed together with the app. Profiles can be named, and frequencies are given in MHz (or with a unit) and snap to the nearest supported step. Client developers can copy the dependency-free [contract file](api-contract/src/main/java/com/aure/clustertune/api/contract/ClusterTuneApi.java).
+Other apps, scripts and automations can control ClusterTune through its external API, documented in the [wiki](https://github.com/AurelioB/ClusterTune/wiki): an [overview](https://github.com/AurelioB/ClusterTune/wiki/API), every [method](https://github.com/AurelioB/ClusterTune/wiki/API-Methods), the [command line](https://github.com/AurelioB/ClusterTune/wiki/Command-Line), the [Tasker plugin](https://github.com/AurelioB/ClusterTune/wiki/Tasker-Plugin) and the [Java library](https://github.com/AurelioB/ClusterTune/wiki/Java-Library). Like a root manager, ClusterTune asks "Allow *App* to control ClusterTune?" the first time an app, an automation app or ADB uses it, and remembers the answer under **App access** in Settings, where each can be allowed, denied or removed (asked again). Over ADB, the built-in command line takes commands such as `clustertune profile apply medium` or `clustertune tuning set cpu6.max=2.4GHz gpu.max=600` (run as `adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune …`) and is removed together with the app. Profiles can be named, and frequencies are given in MHz (or with a unit) and snap to the nearest supported step. Client developers can copy the dependency-free [contract file](api-contract/src/main/java/com/aure/clustertune/api/contract/ClusterTuneApi.java).
 
 Choose a bundled profile or create one. Drag either handle on a CPU slider to set its frequency range. Move the minimum handle fully left for **min: Stock**, which keeps the existing automatic floor behavior; move it right to choose an explicit minimum. Move the maximum handle fully right for **max: Stock**. The editor shows min above max, and profile cards show both ends when a minimum is set. The GPU keeps its maximum slider.
 

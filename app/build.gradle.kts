@@ -39,10 +39,10 @@ android {
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.aure.clustertune"
+        applicationId = "app.pocketoverlay.clustertune"
         minSdk = 31
         targetSdk = 34
-        versionCode = 316
+        versionCode = 10501
         versionName = "1.5.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

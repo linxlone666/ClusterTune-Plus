@@ -100,6 +100,30 @@ class HostMinimumProtectionTest {
         assertTrue(fs.operations.isEmpty())
     }
 
+    @Test fun `underclock preserves a compatible read-only minimum`() {
+        val fs = FakeFs().apply {
+            modes["policy0/min"] = 292
+            values["policy0/min"] = "200"
+        }
+        val store = Store()
+        manager(fs, store).applyOrThrow(HostApplyEngine(fs), caps, request())
+        assertEquals("400", fs.values["policy0/max"])
+        assertEquals("200", fs.values["policy0/min"])
+        assertEquals(292, fs.modes["policy0/min"])
+        assertTrue(fs.operations.none { it.contains("policy0/min") })
+        assertTrue(store.record!!.nodes.isEmpty())
+    }
+
+    @Test fun `explicit minimum cannot take over a compatible read-only minimum`() {
+        val fs = FakeFs().apply {
+            modes["policy0/min"] = 292
+            values["policy0/min"] = "200"
+        }
+        assertThrows(HostApplyFailure::class.java) {
+            manager(fs).applyOrThrow(HostApplyEngine(fs), caps, request().copy(cpuMin = listOf(100, null)))
+        }
+        assertTrue(fs.operations.isEmpty())
+    }
     @Test fun `failed ceiling update releases newly protected nodes and rolls back ceiling`() {
         val fs = FakeFs().apply { reject = { path, value -> path == "policy0/max" && value == "400" } }
         val store = Store(); val manager = manager(fs, store)

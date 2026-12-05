@@ -361,19 +361,17 @@ class TunerViewModel(
         customGpuMaxFrequencyHz: Int? = null,
         autoTuneTargetFps: Int? = null,
         customControls: ProfileControls = ProfileControls(),
-    ) {
-        repository.saveAppProfileAssignment(
-            AppProfileAssignment(
-                packageName = packageName,
-                appLabel = appLabel,
-                profileId = profileId,
-                customMaxFrequencies = customMaxFrequencies,
-                customGpuMaxFrequencyHz = customGpuMaxFrequencyHz,
-                autoTuneTargetFps = autoTuneTargetFps,
-                customControls = customControls,
-            ),
-        )
-    }
+    ): Boolean = repository.saveAppProfileAssignment(
+        AppProfileAssignment(
+            packageName = packageName,
+            appLabel = appLabel,
+            profileId = profileId,
+            customMaxFrequencies = customMaxFrequencies,
+            customGpuMaxFrequencyHz = customGpuMaxFrequencyHz,
+            autoTuneTargetFps = autoTuneTargetFps,
+            customControls = customControls,
+        ),
+    )
 
     suspend fun deleteAppProfileAssignmentAwait(packageName: String) {
         repository.deleteAppProfileAssignment(packageName)

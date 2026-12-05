@@ -60,6 +60,7 @@ import com.aure.clustertune.apps.selectVisibleAppWindow
 import com.aure.clustertune.model.AppProfileAssignment
 import com.aure.clustertune.model.AppSettings
 import com.aure.clustertune.model.PerformanceProfile
+import com.aure.clustertune.model.ProfileControls
 import com.aure.clustertune.model.TunerState
 import com.aure.clustertune.notifications.AppForegroundNotification
 import com.aure.clustertune.apps.AppDetectionService
@@ -671,17 +672,19 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
     private fun showCompactProfilePickerOverlay(
         foregroundApp: ForegroundAppInfo? = null,
         initialSettings: AppSettings,
+        controllerFocus: Boolean,
     ): Boolean {
         if (!OverlayPermission.canDrawOverlays(this)) {
             Log.w(TAG, "Overlay permission missing; cannot show compact profile picker overlay")
             dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
             return false
         }
-        val view = buildCompactProfilePickerView(foregroundApp, initialSettings)
+        val view = buildCompactProfilePickerView(foregroundApp, initialSettings, controllerFocus)
         return runCatching {
             windowController.show(
                 type = OverlayType.COMPACT_PROFILE_PICKER,
                 view = view,
+                controllerFocus = controllerFocus,
                 onBackPressed = {
                     dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
                 },
@@ -696,6 +699,7 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
     private fun buildCompactProfilePickerView(
         foregroundApp: ForegroundAppInfo?,
         initialSettings: AppSettings,
+        controllerFocus: Boolean,
     ): ComposeView {
         val initialExternal = foregroundApp?.takeUnless { it.packageName in foregroundIgnoredPackages }
         compactProfilePickerForeground.value = initialExternal
@@ -715,6 +719,7 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                             state = state,
                             autoTuneEnabled = settings.autoTuneEnabled,
                             applyingProfileId = applyingProfileId,
+                            controllerFocus = controllerFocus,
                             displayFrequenciesAsPercent = settings.displayFrequenciesAsPercent,
                             mode = overlayMode,
                             onModeChange = {
@@ -946,7 +951,7 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                 assignments = assignments,
                 sessionToken = sessionToken,
             )
-            if (!showCompactProfilePickerOverlay(initial, initialSettings)) {
+            if (!showCompactProfilePickerOverlay(initial, initialSettings, mode == CompactOverlayMode.PROFILES)) {
                 dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
                 return@launch
             }
@@ -1069,7 +1074,10 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
         foregroundApp: ForegroundAppInfo?,
     ) {
         val sessionToken = compactProfilePickerSessionToken
+        val pendingAssignmentChange = compactAssignmentMutationJob
         lifecycleScope.launch {
+            pendingAssignmentChange?.join()
+            if (sessionToken != compactProfilePickerSessionToken) return@launch
             runCompactProfilePickerMutationIfCurrent(
                 capturedForeground = foregroundApp,
                 ensureCurrent = {
@@ -1080,26 +1088,24 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                 val applyingToken = assignmentProfile?.let { viewModel.beginApplyingProfile(it.id) }
                 try {
                     if (foregroundApp != null && appProfileEnabled) {
-                        viewModel.saveAppProfileAssignmentAwait(
-                            foregroundApp.packageName,
-                            foregroundApp.label,
-                            assignmentProfile?.id,
-                            customMaxFrequencies ?: emptyMap(),
-                            state.currentGpuMaxFrequencyHz.takeIf { assignmentProfile == null },
-                            customControls = state.currentControls.takeIf { assignmentProfile == null } ?: com.aure.clustertune.model.ProfileControls(),
+                        saveFixedAppProfileFromOverlay(
+                            foregroundApp = foregroundApp,
+                            sessionToken = sessionToken,
+                            profileId = assignmentProfile?.id,
+                            customMaxFrequencies = customMaxFrequencies ?: emptyMap(),
+                            customGpuMaxFrequencyHz = state.currentGpuMaxFrequencyHz.takeIf { assignmentProfile == null },
+                            customControls = state.currentControls.takeIf { assignmentProfile == null } ?: ProfileControls(),
                         )
-                        // The background coordinator is the sole app-profile
-                        // writer. Saving the assignment wakes it immediately and
-                        // lets it combine this target with apps on other displays.
-                        dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
                         return@runCompactProfilePickerMutationIfCurrent
                     }
+                    val bannerSettings = container.settingsStorage.settings.first()
                     val handler = QuickTunerApplyHandler(
                         repository = PerformanceQuickTunerApplyRepository(container.repository),
                         showToast = { message, duration ->
                             SingleToast.show(applicationContext, message, duration)
                         },
                         refreshTile = { QuickSettingsTileRefresher.requestUpdate(applicationContext) },
+                        showApplied = { SingleToast.showProfileApplied(applicationContext, it, bannerSettings, foregroundApp) },
                     )
                     handler.applyCurrent(state).onSuccess {
                         foregroundApp?.let { app ->
@@ -1124,7 +1130,10 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
         appProfileEnabled: Boolean,
     ) {
         val sessionToken = compactProfilePickerSessionToken
+        val pendingAssignmentChange = compactAssignmentMutationJob
         lifecycleScope.launch {
+            pendingAssignmentChange?.join()
+            if (sessionToken != compactProfilePickerSessionToken) return@launch
             runCompactProfilePickerMutationIfCurrent(
                 capturedForeground = foregroundApp,
                 ensureCurrent = {
@@ -1135,33 +1144,24 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                 val applyingToken = viewModel.beginApplyingProfile(profile.id)
                 try {
                     if (foregroundApp != null && appProfileEnabled) {
-                        viewModel.saveAppProfileAssignmentAwait(
-                            foregroundApp.packageName,
-                            foregroundApp.label,
-                            profile.id,
-                        )
-                        // Applying is delegated to the event coordinator so
-                        // multi-display assignments produce one combined write.
-                        dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
+                        saveFixedAppProfileFromOverlay(foregroundApp, sessionToken, profile.id)
                         return@runCompactProfilePickerMutationIfCurrent
                     }
+                    val bannerSettings = container.settingsStorage.settings.first()
                     val handler = QuickTunerApplyHandler(
                         repository = PerformanceQuickTunerApplyRepository(container.repository),
                         showToast = { message, duration ->
                             SingleToast.show(applicationContext, message, duration)
                         },
                         refreshTile = { QuickSettingsTileRefresher.requestUpdate(applicationContext) },
+                        showApplied = { SingleToast.showProfileApplied(applicationContext, it, bannerSettings, foregroundApp) },
                     )
                     handler.applyProfile(state, profile).onSuccess {
                         foregroundApp?.let { app ->
                             if (!ensureCurrentCompactProfilePickerTarget(app, sessionToken)) {
                                 return@onSuccess
                             }
-                            if (appProfileEnabled) {
-                                viewModel.saveAppProfileAssignmentAwait(app.packageName, app.label, profile.id)
-                            } else {
-                                viewModel.deleteAppProfileAssignmentAwait(app.packageName)
-                            }
+                            viewModel.deleteAppProfileAssignmentAwait(app.packageName)
                         }
                         dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
                     }
@@ -1170,6 +1170,37 @@ class OverlayHostService : LifecycleService(), ViewModelStoreOwner, SavedStateRe
                 }
             }
         }
+    }
+
+    private suspend fun saveFixedAppProfileFromOverlay(
+        foregroundApp: ForegroundAppInfo,
+        sessionToken: Long,
+        profileId: String?,
+        customMaxFrequencies: Map<Int, Int> = emptyMap(),
+        customGpuMaxFrequencyHz: Int? = null,
+        customControls: ProfileControls = ProfileControls(),
+    ) {
+        // The background coordinator applies the saved assignment to the visible apps.
+        val saved = try {
+            viewModel.saveAppProfileAssignmentAwait(
+                foregroundApp.packageName,
+                foregroundApp.label,
+                profileId,
+                customMaxFrequencies,
+                customGpuMaxFrequencyHz,
+                customControls = customControls,
+            )
+        } catch (error: java.io.IOException) {
+            Log.w(TAG, "Could not save the popup app profile", error)
+            false
+        }
+        if (sessionToken != compactProfilePickerSessionToken) return
+        if (!saved) {
+            SingleToast.show(applicationContext, "Couldn’t save this app profile. Try again.", Toast.LENGTH_SHORT)
+            return
+        }
+        SingleToast.show(applicationContext, "Saved app profile for ${foregroundApp.label}", Toast.LENGTH_SHORT)
+        dismissOverlay(OverlayType.COMPACT_PROFILE_PICKER)
     }
 
     private fun dismissOverlay(type: OverlayType? = null) {

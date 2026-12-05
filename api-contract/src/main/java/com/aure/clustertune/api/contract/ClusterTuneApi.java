@@ -26,7 +26,7 @@ public final class ClusterTuneApi {
 
     public static final int VERSION = 1;
     public static final String PACKAGE = "com.aure.clustertune";
-    public static final String AUTHORITY = "com.aure.clustertune.api";
+    public static final String AUTHORITY = "app.pocketoverlay.clustertune.api";
     public static final String URI = "content://" + AUTHORITY;
 
     /** CPU frequencies are integer kHz; GPU frequencies are integer Hz. */

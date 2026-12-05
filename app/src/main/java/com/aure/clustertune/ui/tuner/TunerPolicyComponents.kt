@@ -1,6 +1,10 @@
 package com.aure.clustertune.ui
 
+import android.view.KeyEvent
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +35,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -62,6 +71,8 @@ internal fun TunerPolicyCard(
     onRangeChanged: ((Int?, Int) -> Unit)? = null,
     selectedGovernor: String? = null,
     onGovernorChanged: ((String?) -> Unit)? = null,
+    controllerEnabled: Boolean = false,
+    controllerFocus: FocusRequester? = null,
 ) {
     val maximums = policy.supportedFrequencies.filter { it > 0 && it <= policy.selectableMaxFreq }
         .distinct().sorted().ifEmpty { listOf(policy.selectableMaxFreq) }
@@ -108,6 +119,7 @@ internal fun TunerPolicyCard(
             val newMaximum = maximums.firstOrNull { it >= requestedMaximum } ?: maximums.last()
             onRangeChanged?.invoke(newMinimum, newMaximum)
         },
+        controllerMaximumIndices = maximums.map { supported.indexOf(it) + rangeOffset },
         hasExplicitMinimum = selectedMinimum != null,
         minimumLabel = "Cluster ${policy.id} minimum",
         maximumLabel = "Cluster ${policy.id} maximum",
@@ -120,6 +132,8 @@ internal fun TunerPolicyCard(
                 )
             }
         }) else null,
+        controllerEnabled = controllerEnabled,
+        controllerFocus = controllerFocus,
     )
 }
 
@@ -140,13 +154,29 @@ private fun TunerFrequencyCard(
     maximumLabel: String = "Maximum",
     tagId: String = "frequency",
     footer: (@Composable () -> Unit)? = null,
+    controllerEnabled: Boolean,
+    controllerFocus: FocusRequester? = null,
+    controllerMaximumIndices: List<Int> = emptyList(),
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val stock = valueIndex >= maxIndex && !hasExplicitMinimum
-    val sliderColor = if (stock) colorScheme.onSurfaceVariant.copy(alpha = 0.58f) else colorScheme.primary
+    var sliderFocused by remember { mutableStateOf(false) }
+    var editingMinimum by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(20.dp)
+    val highlighted = controllerEnabled && sliderFocused
+    val sliderColor = when {
+        highlighted -> colorScheme.primary
+        stock -> colorScheme.onSurfaceVariant.copy(alpha = 0.58f)
+        else -> colorScheme.primary
+    }
     CtRowSurface(
+        modifier = if (highlighted) {
+            Modifier
+                .background(colorScheme.primaryContainer.copy(alpha = 0.62f), shape)
+                .border(2.dp, colorScheme.primary, shape)
+        } else Modifier,
         minimumHeight = 62.dp,
-        shape = RoundedCornerShape(20.dp),
+        shape = shape,
         contentPadding = PaddingValues(0.dp),
     ) {
         CompositionLocalProvider(
@@ -172,7 +202,45 @@ private fun TunerFrequencyCard(
                 }
                 val stackedRange = veryTightRow && minimumIndex != null
                 val frequencyControl: @Composable (Modifier) -> Unit = { sliderModifier ->
+                    val focusModifier = if (controllerFocus != null) {
+                        sliderModifier.focusRequester(controllerFocus)
+                    } else sliderModifier
                     if (minimumIndex != null) {
+                        val controllerModifier = if (controllerEnabled) {
+                            focusModifier.onFocusChanged {
+                                sliderFocused = it.hasFocus
+                                if (!it.hasFocus) editingMinimum = false
+                            }.onPreviewKeyEvent {
+                                val event = it.nativeKeyEvent
+                                when (event.keyCode) {
+                                    KeyEvent.KEYCODE_BUTTON_X -> {
+                                        if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) {
+                                            editingMinimum = !editingMinimum
+                                        }
+                                        true
+                                    }
+                                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                                        if (event.action == KeyEvent.ACTION_DOWN) {
+                                            val increasing = event.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                                            if (editingMinimum) {
+                                                val step = if (increasing) 1 else -1
+                                                val next = (minimumIndex + step).coerceIn(0, valueIndex)
+                                                if (next != minimumIndex) onRangeChange(next, valueIndex)
+                                            } else {
+                                                val next = if (increasing) {
+                                                    controllerMaximumIndices.firstOrNull { it > valueIndex }
+                                                } else {
+                                                    controllerMaximumIndices.lastOrNull { it < valueIndex && it >= minimumIndex }
+                                                }
+                                                if (next != null) onRangeChange(minimumIndex, next)
+                                            }
+                                        }
+                                        true
+                                    }
+                                    else -> false
+                                }
+                            }.focusable(enabled = maxIndex > 0)
+                        } else sliderModifier
                         CtRangeSlider(
                             value = minimumIndex.toFloat()..valueIndex.toFloat(),
                             onValueChange = { range -> onRangeChange(range.start.roundToInt().coerceIn(0, maxIndex), range.endInclusive.roundToInt().coerceIn(0, maxIndex)) },
@@ -182,10 +250,17 @@ private fun TunerFrequencyCard(
                             minimumLabel = minimumLabel, maximumLabel = maximumLabel,
                             minimumTag = "frequency_min_$tagId", maximumTag = "frequency_max_$tagId",
                             stock = stock && !hasExplicitMinimum,
-                            modifier = sliderModifier.testTag("frequency_range_$tagId"),
+                            modifier = controllerModifier.testTag("frequency_range_$tagId"),
                         )
                     } else {
-                        TunerFrequencySlider(valueIndex, maxIndex, onIndexChange, sliderModifier)
+                        TunerFrequencySlider(
+                            valueIndex = valueIndex,
+                            maxIndex = maxIndex,
+                            onIndexChange = onIndexChange,
+                            modifier = focusModifier,
+                            controllerEnabled = controllerEnabled,
+                            onFocusChange = { sliderFocused = it },
+                        )
                     }
                 }
                 Column(Modifier.fillMaxWidth()) {
@@ -224,7 +299,7 @@ private fun TunerFrequencyCard(
                             horizontalAlignment = Alignment.End,
                         ) {
                             if (selectedMinimumLabel != null) Text(
-                                text = "min: $selectedMinimumLabel",
+                                text = "${if (highlighted && editingMinimum) "▸ " else ""}min: $selectedMinimumLabel",
                                 modifier = Modifier.fillMaxWidth().testTag("frequency_min_value_$tagId"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -234,7 +309,9 @@ private fun TunerFrequencyCard(
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
-                                text = if (selectedMinimumLabel != null) "max: $selectedLabel" else selectedLabel,
+                                text = if (selectedMinimumLabel != null) {
+                                    "${if (highlighted && !editingMinimum) "▸ " else ""}max: $selectedLabel"
+                                } else selectedLabel,
                                 modifier = Modifier.fillMaxWidth().testTag("frequency_max_value_$tagId"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
@@ -246,6 +323,14 @@ private fun TunerFrequencyCard(
                         }
                     }
                     if (stackedRange) frequencyControl(Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+                    if (highlighted && minimumIndex != null) {
+                        Text(
+                            text = if (editingMinimum) "X: Edit maximum" else "X: Edit minimum",
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = colorScheme.onSurfaceVariant,
+                        )
+                    }
                     footer?.invoke()
                 }
             }
@@ -259,6 +344,8 @@ private fun TunerFrequencySlider(
     maxIndex: Int,
     onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    controllerEnabled: Boolean,
+    onFocusChange: (Boolean) -> Unit,
 ) {
     val colorScheme = MaterialTheme.colorScheme
     val sliderColor = if (valueIndex >= maxIndex) colorScheme.onSurfaceVariant.copy(alpha = 0.58f) else colorScheme.primary
@@ -271,6 +358,21 @@ private fun TunerFrequencySlider(
     BoxWithConstraints(
         modifier = modifier
             .heightIn(min = 48.dp)
+            .then(
+                if (controllerEnabled) Modifier.onFocusChanged { onFocusChange(it.isFocused) }.onPreviewKeyEvent {
+                    val event = it.nativeKeyEvent
+                    val step = when (event.keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> -1
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> 1
+                        else -> 0
+                    }
+                    if (step != 0 && event.action == KeyEvent.ACTION_DOWN) {
+                        val target = (valueIndex + step).coerceIn(0, maxIndex)
+                        if (target != valueIndex) onIndexChange(target)
+                    }
+                    step != 0
+                }.focusable() else Modifier,
+            )
             .semantics {
                 val rangeMax = maxIndex.coerceAtLeast(0).toFloat()
                 progressBarRangeInfo = ProgressBarRangeInfo(
@@ -351,6 +453,7 @@ internal fun TunerGpuPolicyCard(
     compactMode: Boolean = false,
     selectedGovernor: String? = null,
     onGovernorChanged: ((String?) -> Unit)? = null,
+    controllerEnabled: Boolean = false,
 ) {
     val supported = policy.supportedFrequenciesHz.filter { it <= policy.selectableMaxFrequencyHz }
         .ifEmpty { listOf(policy.selectableMaxFrequencyHz) }.distinct().sorted()
@@ -367,6 +470,7 @@ internal fun TunerGpuPolicyCard(
             onValueChanged(supported[index.coerceIn(0, supported.lastIndex)])
         },
         compactMode = compactMode,
+        controllerEnabled = controllerEnabled,
         footer = if (policy.availableGovernors.isNotEmpty() && onGovernorChanged != null) ({
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
                 GovernorPicker(selectedGovernor, policy.availableGovernors, onGovernorChanged, "GPU governor")
@@ -396,6 +500,25 @@ internal fun formatCpuRange(minimum: Int, maximum: Int, policy: CpuPolicyInfo?, 
     val lower = formatFrequency(minimum, policy = policy, displayAsPercent = percent, showStockLabel = false)
     val upper = formatFrequency(maximum, policy = policy, displayAsPercent = percent, showStockLabel = false)
     return if (lower.endsWith(" GHz") && upper.endsWith(" GHz")) "${lower.removeSuffix(" GHz")}–$upper" else "$lower–$upper"
+}
+
+internal fun Modifier.tunerControllerAction(enabled: Boolean, onClick: () -> Unit): Modifier =
+    if (enabled) tunerFocusOutline().onPreviewKeyEvent {
+        val event = it.nativeKeyEvent
+        if (event.keyCode != KeyEvent.KEYCODE_BUTTON_A) {
+            false
+        } else {
+            if (event.action == KeyEvent.ACTION_UP && !event.isCanceled) onClick()
+            true
+        }
+    } else this
+
+private fun Modifier.tunerFocusOutline(): Modifier = composed {
+    var focused by remember { mutableStateOf(false) }
+    val outline = if (focused) {
+        Modifier.border(3.dp, MaterialTheme.colorScheme.inverseSurface, RoundedCornerShape(50))
+    } else Modifier
+    onFocusChanged { focused = it.isFocused }.then(outline)
 }
 
 internal fun formatGpuFrequency(valueHz: Int, policy: GpuPolicyInfo? = null): String {

@@ -118,6 +118,7 @@ class HostMinimumProtection internal constructor(
         }
         val previous = owned.toMap()
         val previousIds = previous.keys
+        val compatibleReadOnlyMinimums = mutableSetOf<String>()
         try {
             desired.forEach { cpu ->
                 val index = capabilities.cpus.indexOf(cpu)
@@ -134,7 +135,14 @@ class HostMinimumProtection internal constructor(
                     }
                 } else {
                     val mode = fs.mode(cpu.minPath) ?: error("cannot read minimum permissions for ${cpu.id}")
-                    check(mode and WRITE_BITS != 0) { "${cpu.id} minimum is protected by another owner" }
+                    if (mode and WRITE_BITS == 0) {
+                        val currentMinimum = fs.read(cpu.minPath)?.toLongOrNull()
+                        check(request.cpuMin.getOrNull(index) == null &&
+                            currentMinimum != null && currentMinimum in 1..targets.cpuSafetyCeilings[index]
+                        ) { "${cpu.id} minimum is protected by another owner" }
+                        compatibleReadOnlyMinimums += cpu.id
+                        return@forEach
+                    }
                     owned[cpu.id] = ProtectedMinimum(cpu.id, mode)
                     persist() // Must reach disk before even the first chmod/write.
                 }
@@ -149,7 +157,9 @@ class HostMinimumProtection internal constructor(
                 check(fs.mode(cpu.minPath) == protectedMode(mode)) { "minimum protection verification failed for ${cpu.id}" }
                 // Effective readback may legitimately include a stronger, independent QoS vote.
             }
-            engine.applyWithManagedCpuMinimumsOrThrow(capabilities, request, owned.keys.toSet())
+            engine.applyWithManagedCpuMinimumsOrThrow(
+                capabilities, request, owned.keys + compatibleReadOnlyMinimums,
+            )
         } catch (failure: Throwable) {
             val rollback = runCatching {
                 previous.forEach { (id, node) ->

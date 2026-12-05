@@ -8,7 +8,7 @@ Everything an app needs to call ClusterTune is in one small, dependency-free Jav
 
    ```xml
    <queries>
-       <provider android:authorities="com.aure.clustertune.api" />
+       <provider android:authorities="app.pocketoverlay.clustertune.api" />
    </queries>
    ```
 

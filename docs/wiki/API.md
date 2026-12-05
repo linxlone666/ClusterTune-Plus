@@ -4,7 +4,7 @@ ClusterTune's external API (version 1) lets other apps, scripts and automations 
 
 At a glance:
 
-- One provider, `content://com.aure.clustertune.api`, reached with `ContentResolver.call(uri, method, arg, extras)`.
+- One provider, `content://app.pocketoverlay.clustertune.api`, reached with `ContentResolver.call(uri, method, arg, extras)`.
 - Methods are named `resource.verb` (`profile.apply`); a resource alone (`profile`) runs its read method.
 - Arguments are short strings (`medium`, `cpu6.max=2.4GHz gpu.max=600`); replies carry JSON.
 - No permission to request: the user allows each caller once, like a root manager.
@@ -201,7 +201,7 @@ The provider's other entry points (`query`, `insert`, files, batches, MIME types
 
 ## Change notifications
 
-Instead of polling, register a `ContentObserver` on `content://com.aure.clustertune.api` with `notifyForDescendants = true`. Notifications carry no data; re-read with the matching method.
+Instead of polling, register a `ContentObserver` on `content://app.pocketoverlay.clustertune.api` with `notifyForDescendants = true`. Notifications carry no data; re-read with the matching method.
 
 | URI | Fires when | Re-read with |
 | --- | --- | --- |
@@ -219,8 +219,8 @@ The [command line](Command-Line) is the comfortable way to use ADB. The raw form
 Android's `content` command (missing on some firmware, such as the AYN Odin 3):
 
 ```sh
-adb shell content call --uri content://com.aure.clustertune.api --method profile.apply --arg medium
-adb shell content call --uri content://com.aure.clustertune.api --method tuning.set --arg 'cpu6.max=2.4GHz,gpu.max=600' --extra if_revision:s:7e5f24cdc5c80ef4
+adb shell content call --uri content://app.pocketoverlay.clustertune.api --method profile.apply --arg medium
+adb shell content call --uri content://app.pocketoverlay.clustertune.api --method tuning.set --arg 'cpu6.max=2.4GHz,gpu.max=600' --extra if_revision:s:7e5f24cdc5c80ef4
 ```
 
 It prints `Result: Bundle[{…}]`.
@@ -228,8 +228,8 @@ It prints `Result: Bundle[{…}]`.
 The broadcast entry point, which every firmware has:
 
 ```sh
-adb shell am broadcast -n com.aure.clustertune/.api.ShellApiReceiver --es method state
-adb shell am broadcast -n com.aure.clustertune/.api.ShellApiReceiver --es method tuning.set --es arg 'cpu6.max=2.4GHz,gpu.max=600' --es if_revision 7e5f24cdc5c80ef4
+adb shell am broadcast -n app.pocketoverlay.clustertune/com.aure.clustertune.api.ShellApiReceiver --es method state
+adb shell am broadcast -n app.pocketoverlay.clustertune/com.aure.clustertune.api.ShellApiReceiver --es method tuning.set --es arg 'cpu6.max=2.4GHz,gpu.max=600' --es if_revision 7e5f24cdc5c80ef4
 ```
 
 It prints `Broadcast completed: result=-1, data="{…}"`, where `data` is the reply object and `result` is `1` on an API failure. Only senders holding `android.permission.DUMP` (ADB, root and the system) can reach this receiver, and since Android doesn't say which of them sent a broadcast, every broadcast call uses the ADB shell access decision.

@@ -59,6 +59,7 @@ class QuickTunerApplyHandler(
     private val showToast: (String, Int) -> Unit,
     private val refreshTile: () -> Unit,
     private val trigger: String = "Quick Settings dialog",
+    private val showApplied: (String) -> Unit = { showToast(it, Toast.LENGTH_SHORT) },
 ) {
     suspend fun applyCurrent(state: TunerState): Result<Unit> {
         val appliedProfile = ProfileStateResolver.preferredProfileForCurrentValues(state)
@@ -75,7 +76,7 @@ class QuickTunerApplyHandler(
             isReset = appliedProfile?.id == ProfileStateResolver.STOCK_PROFILE_ID,
             appliedDisplayProfileId = profileId,
             onHardwareApplied = {
-                showToast(displayName, Toast.LENGTH_SHORT)
+                showApplied(displayName)
             },
         )
 
@@ -106,7 +107,7 @@ class QuickTunerApplyHandler(
             isReset = profile.id == ProfileStateResolver.STOCK_PROFILE_ID,
             appliedDisplayProfileId = profile.id,
             onHardwareApplied = {
-                showToast(profile.name, Toast.LENGTH_SHORT)
+                showApplied(profile.name)
             },
         )
 

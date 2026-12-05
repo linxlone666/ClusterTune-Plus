@@ -22,7 +22,7 @@ ClusterTune has an external API. Pick the way in that suits you; they all reach 
 From a computer, over ADB:
 
 ```sh
-alias ct='adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune'
+alias ct='adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune'
 ct profile apply medium                          # apply a profile by name
 ct tuning set cpu6.max=2.4GHz gpu.max=600        # cap CPU policy 6 and the GPU (MHz unless a unit is given)
 ct state                                         # see what is applied now
@@ -31,7 +31,7 @@ ct state                                         # see what is applied now
 The same from an app (off the main thread):
 
 ```kotlin
-val uri = Uri.parse("content://com.aure.clustertune.api")
+val uri = Uri.parse("content://app.pocketoverlay.clustertune.api")
 contentResolver.call(uri, "profile.apply", "medium", null)
 contentResolver.call(uri, "tuning.set", "cpu6.max=2.4GHz gpu.max=600", null)
 ```

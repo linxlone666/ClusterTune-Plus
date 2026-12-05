@@ -17,9 +17,9 @@ The reference for every method of API version 1. Concepts, the settings syntax a
 
 ## Conventions on this page
 
-- `ct …` is the [command line](Command-Line), with `alias ct='adb shell sh /sdcard/Android/data/com.aure.clustertune/files/clustertune'`.
-- Kotlin examples use `val uri = Uri.parse("content://com.aure.clustertune.api")` and run off the main thread; the [Java library](Java-Library) page has a complete helper.
-- Every method also works as `adb shell content call --uri content://com.aure.clustertune.api --method METHOD [--arg ARG]`, through `am broadcast` (see [Raw ADB commands](API#raw-adb-commands)), and, for the ones the plugin offers, from [Tasker](Tasker-Plugin).
+- `ct …` is the [command line](Command-Line), with `alias ct='adb shell sh /sdcard/Android/data/app.pocketoverlay.clustertune/files/clustertune'`.
+- Kotlin examples use `val uri = Uri.parse("content://app.pocketoverlay.clustertune.api")` and run off the main thread; the [Java library](Java-Library) page has a complete helper.
+- Every method also works as `adb shell content call --uri content://app.pocketoverlay.clustertune.api --method METHOD [--arg ARG]`, through `am broadcast` (see [Raw ADB commands](API#raw-adb-commands)), and, for the ones the plugin offers, from [Tasker](Tasker-Plugin).
 - Replies below show the `data` object. Example values come from an AYN Odin 3 (CPU policies 0 and 6, Adreno GPU); your device's will differ.
 - Any method can fail with `access_denied`, `access_pending` or `invalid_argument` (bad extras or argument). Methods that read or change CPU/GPU values fail with `unavailable` while ClusterTune's privileged host can't be used; `profile.list`, `device.get` and `api.info` still answer.
 
@@ -367,7 +367,7 @@ contentResolver.call(uri, "api.info", null, null)
   "cpu_frequency_unit": "kHz",
   "gpu_frequency_unit": "Hz",
   "extras": ["api_version", "if_revision"],
-  "notification_uris": ["content://com.aure.clustertune.api/state", "content://com.aure.clustertune.api/tuning",
-                        "content://com.aure.clustertune.api/profile", "content://com.aure.clustertune.api/app"]
+  "notification_uris": ["content://app.pocketoverlay.clustertune.api/state", "content://app.pocketoverlay.clustertune.api/tuning",
+                        "content://app.pocketoverlay.clustertune.api/profile", "content://app.pocketoverlay.clustertune.api/app"]
 }
 ```
