@@ -42,8 +42,8 @@ android {
         applicationId = "app.pocketoverlay.clustertune"
         minSdk = 31
         targetSdk = 34
-        versionCode = 10503
-        versionName = "1.5.0"
+        versionCode = 10504
+        versionName = "1.5.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

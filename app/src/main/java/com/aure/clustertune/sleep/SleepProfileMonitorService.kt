@@ -91,12 +91,14 @@ class SleepProfileMonitorService : Service() {
     }
 
     private fun applySleepProfile() {
+        val powerManager = getSystemService<PowerManager>() ?: return
         serviceScope.launch {
             transitionMutex.withLock {
                 val settings = container.settingsStorage.settings.first()
                 val profileId = settings.sleepProfileId
                 if (!settings.sleepProfileEnabled || profileId == null) return@withLock
-                val result = container.repository.applySleepProfile(profileId)
+                val result = container.repository.applySleepProfile(profileId) { !powerManager.isInteractive }
+                if (result.isSuccess && result.getOrNull() == null) return@withLock
                 if (result.isSuccess) {
                     container.historyLogger.recovered("sleep-profile")
                     QuickSettingsTileRefresher.requestUpdate(applicationContext)

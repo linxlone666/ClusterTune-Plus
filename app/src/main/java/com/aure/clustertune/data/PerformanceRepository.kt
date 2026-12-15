@@ -965,14 +965,17 @@ class PerformanceRepository(
     }
 
 
-    suspend fun applySleepProfile(profileId: String): Result<ApplyOutcome> {
+    suspend fun applySleepProfile(profileId: String, stillAsleep: () -> Boolean): Result<ApplyOutcome?> {
+        if (!stillAsleep()) return Result.success(null)
         // Invalidate before contending for the process-wide apply lock so an
         // in-flight controller cannot enqueue another step ahead of sleep.
         AdaptiveTuneRuntime.invalidate("Device sleep superseded Auto Tune")
         val resultAndProfile = try {
             processApplyMutex.withLock {
+                if (!stillAsleep()) return Result.success(null)
                 stopAutoTuneSessionLocked(forceGlobalPreemption = true)
                 val state = observeState().first()
+                if (!stillAsleep()) return Result.success(null)
                 if (!state.isPrivilegedHostAvailable) {
                     return@withLock Pair<Result<ApplyOutcome>, PerformanceProfile?>(
                         Result.failure(IllegalStateException("Privileged host unavailable")),
@@ -989,7 +992,9 @@ class PerformanceRepository(
                 // SCREEN_OFF can be delivered repeatedly while the display is
                 // transitioning. Preserve the first pre-sleep snapshot until the
                 // corresponding wake restore consumes it.
-                if (profileStorage.sleepRestoreValues.first().isEmpty()) {
+                val needsSnapshot = profileStorage.sleepRestoreValues.first().isEmpty()
+                if (!stillAsleep()) return Result.success(null)
+                if (needsSnapshot) {
                     profileStorage.persistSleepRestoreState(
                         currentValues,
                         state.activeDisplayProfileId ?: state.lastAppliedDisplayProfileId,
@@ -998,6 +1003,10 @@ class PerformanceRepository(
                         effectiveProfileState = profileStorage.effectiveProfileState.first(),
                         controls = processEffectiveControls,
                     )
+                }
+                if (!stillAsleep()) {
+                    if (needsSnapshot) profileStorage.clearSleepRestoreState()
+                    return Result.success(null)
                 }
                 val sleepGpuTarget = if (currentGpu == null) null else sleepProfile.gpuMaxFrequencyHz
                 applyValuesLocked(state.policies, sleepProfile.maxFrequencies, sleepProfile.id == ProfileStateResolver.STOCK_PROFILE_ID, sleepProfile.id, false, gpuPolicy = gpuPolicy, selectedGpuMaxFrequencyHz = sleepGpuTarget, controls = sleepProfile.controls) to sleepProfile
